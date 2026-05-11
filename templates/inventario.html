@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Inventario - Blue Nova{% endblock %}
+{% block page_title %}Inventario y Suministros{% endblock %}
+{% block page_subtitle %}Control de materiales y medicamentos{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;margin-bottom:20px;">
+    <div>
+        {% if alertas %}
+        <div style="background:#fff0f0;border:1px solid #ffcccc;padding:12px 18px;border-radius:10px;color:#c0392b;font-size:14px;">
+            <i class="fas fa-exclamation-triangle"></i> <strong>{{ alertas|length }} ítems con stock bajo</strong>
+        </div>
+        {% endif %}
+    </div>
+    <div style="display:flex;gap:10px;">
+        <a href="{% url 'inventario_nuevo' %}" class="btn btn-primary"><i class="fas fa-plus"></i> Nuevo Ítem</a>
+        <a href="{% url 'dashboard' %}" class="btn btn-back"><i class="fas fa-arrow-left"></i> Regresar</a>
+    </div>
+</div>
+
+<div class="card">
+    {% if items %}
+        {% for item in items %}
+        <div class="inv-item {% if item.stock_bajo %}alerta{% endif %}">
+            <div style="flex:1;">
+                <div style="font-weight:700;color:#1a2332;font-size:15px;">{{ item.nombre }}</div>
+                <div style="color:#999;font-size:12px;margin-top:2px;">{{ item.get_categoria_display }} · {{ item.unidad }}</div>
+                {% if item.descripcion %}<div style="color:#666;font-size:12px;margin-top:4px;">{{ item.descripcion }}</div>{% endif %}
+            </div>
+            <div style="text-align:center;margin:0 20px;">
+                <div style="font-size:28px;font-weight:800;color:{% if item.stock_bajo %}#e74c3c{% else %}#00C896{% endif %};">{{ item.cantidad_actual }}</div>
+                <div style="font-size:11px;color:#999;">de {{ item.cantidad_minima }} mín.</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+                <span class="inv-badge {% if item.stock_bajo %}inv-low{% else %}inv-ok{% endif %}">
+                    {% if item.stock_bajo %}⚠ Stock bajo{% else %}✓ OK{% endif %}
+                </span>
+                <a href="{% url 'inventario_editar' item.pk %}" class="btn btn-outline btn-sm"><i class="fas fa-edit"></i></a>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+    <div style="text-align:center;padding:48px;color:#999;">
+        <i class="fas fa-box-open" style="font-size:48px;opacity:0.3;margin-bottom:16px;"></i>
+        <p>No hay ítems en el inventario.</p>
+        <a href="{% url 'inventario_nuevo' %}" class="btn btn-primary" style="margin-top:16px;">Agregar primer ítem</a>
+    </div>
+    {% endif %}
+</div>
+
+<a href="{% url 'inventario_nuevo' %}" class="fab"><i class="fas fa-plus"></i></a>
+{% endblock %}

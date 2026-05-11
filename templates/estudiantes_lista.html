@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Estudiantes - Blue Nova{% endblock %}
+{% block page_title %}Pacientes y Alumnos{% endblock %}
+{% block page_subtitle %}Listado completo de estudiantes registrados{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+    <div>
+        <form method="get" style="display:flex;gap:10px;align-items:center;">
+            <input type="text" name="q" value="{{ q }}" placeholder="Buscar estudiante..." style="padding:9px 16px;border:1px solid #ddd;border-radius:20px;outline:none;font-size:14px;width:260px;">
+            <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-search"></i> Buscar</button>
+            {% if q %}<a href="{% url 'estudiantes_lista' %}" class="btn btn-sm" style="background:#eee;color:#666;">✕ Limpiar</a>{% endif %}
+        </form>
+    </div>
+    <a href="{% url 'dashboard' %}" class="btn btn-back"><i class="fas fa-arrow-left"></i> Regresar al inicio</a>
+</div>
+
+{% if estudiantes %}
+    {% for est in estudiantes %}
+    <div class="student-item">
+        {% if est.foto %}
+            <img src="{{ est.foto.url }}" class="student-avatar" alt="{{ est.nombre_completo }}">
+        {% else %}
+            <div class="student-avatar">{{ est.nombre_completo|slice:":1" }}</div>
+        {% endif %}
+        <div class="student-info">
+            <div class="student-name">{{ est.nombre_completo }}</div>
+            <div class="student-grade">Grado: {{ est.grado }}</div>
+        </div>
+        <div class="student-meta">
+            <a href="{% url 'estudiante_detalle' est.pk %}">Ver registro ›</a>
+            {% if visitas_hoy_ids|dictsort:est.pk %}
+                {% with visita=visitas_hoy_ids|dictsort:est.pk %}
+                <span style="color:#999;">ingreso→ {{ visita.fecha|date:"d M" }}, {{ visita.hora|time:"H:i" }}</span>
+                {% endwith %}
+            {% else %}
+                <span style="color:#bbb;">Sin visita hoy</span>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="card" style="text-align:center;padding:48px;color:#999;">
+        <i class="fas fa-user-graduate" style="font-size:48px;margin-bottom:16px;opacity:0.4;"></i>
+        <p>{% if q %}No se encontraron estudiantes con "{{ q }}"{% else %}No hay estudiantes registrados aún.{% endif %}</p>
+    </div>
+{% endif %}
+
+<!-- FAB -->
+<a href="{% url 'estudiante_nuevo' %}" class="fab" title="Añadir estudiante">
+    <i class="fas fa-plus"></i>
+</a>
+<div class="fab-label">Añadir nuevo estudiante</div>
+{% endblock %}

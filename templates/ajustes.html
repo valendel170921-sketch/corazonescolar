@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Ajustes - Blue Nova{% endblock %}
+{% block page_title %}Ajustes{% endblock %}
+{% block content %}
+<div class="card" style="max-width:600px;margin:0 auto;text-align:center;padding:48px;">
+    <i class="fas fa-cog" style="font-size:56px;color:#29ABE2;margin-bottom:20px;"></i>
+    <h3 style="font-size:20px;font-weight:700;margin-bottom:10px;">Ajustes del Sistema</h3>
+    <p style="color:#999;">Aquí podrás configurar preferencias del sistema en futuras versiones.</p>
+    <div style="margin-top:24px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <a href="{% url 'perfil' %}" class="btn btn-primary"><i class="fas fa-user"></i> Mi Perfil</a>
+        <a href="{% url 'dashboard' %}" class="btn btn-outline"><i class="fas fa-home"></i> Inicio</a>
+        <a href="{% url 'logout' %}" class="btn btn-danger btn-sm"><i class="fas fa-sign-out-alt"></i> Cerrar sesión</a>
+    </div>
+</div>
+{% endblock %}

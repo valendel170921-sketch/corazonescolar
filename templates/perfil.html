@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Perfil - Blue Nova{% endblock %}
+{% block page_title %}Mi Perfil{% endblock %}
+{% block page_subtitle %}Gestiona tu información personal{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:640px;margin:0 auto;">
+    <div style="text-align:center;padding:20px 0 24px;">
+        {% if perfil.foto %}
+            <img src="{{ perfil.foto.url }}" style="width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid #29ABE2;">
+        {% else %}
+            <div style="width:90px;height:90px;border-radius:50%;background:#29ABE2;display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:32px;font-weight:700;color:white;">
+                {{ request.user.first_name|slice:":1"|default:request.user.username|slice:":1" }}
+            </div>
+        {% endif %}
+        <h3 style="margin-top:12px;font-size:20px;font-weight:700;">{{ request.user.get_full_name|default:request.user.username }}</h3>
+        <p style="color:#999;font-size:14px;">{{ request.user.email }}</p>
+    </div>
+    <hr style="border:none;border-top:1px solid #eee;margin-bottom:24px;">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Nombres y Apellidos</label>
+                <input type="text" name="nombre" class="form-control" value="{{ request.user.first_name }}">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Email</label>
+                <input type="email" name="email" class="form-control" value="{{ request.user.email }}">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Teléfono</label>
+                <input type="text" name="telefono" class="form-control" value="{{ perfil.telefono }}">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Institución</label>
+                <input type="text" name="institucion" class="form-control" value="{{ perfil.institucion }}">
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Foto de Perfil</label>
+            <input type="file" name="foto" class="form-control" accept="image/*">
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:16px;">
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Guardar cambios</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+{% block title %}{{ estudiante.nombre_completo }} - Blue Nova{% endblock %}
+{% block page_title %}Pacientes y Alumnos{% endblock %}
+{% block page_subtitle %}Detalle del estudiante{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:flex-end;margin-bottom:16px;gap:10px;">
+    <a href="{% url 'estudiantes_lista' %}" class="btn btn-back"><i class="fas fa-arrow-left"></i> Regresar al inicio</a>
+    <a href="{% url 'historia_clinica_print' estudiante.pk %}" target="_blank" class="btn btn-outline" style="border-color:#29ABE2;color:#29ABE2;"><i class="fas fa-print"></i> Imprimir Historia Clínica</a>
+    <a href="{% url 'historia_clinica_print' estudiante.pk %}?urgencia=1" target="_blank" class="btn" style="background:#e6a817;color:white;border:none;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;"><i class="fas fa-exclamation-triangle"></i> 🚨 Imprimir para Urgencia / EPS</a>
+</div>
+
+<!-- STUDENT HEADER CARD -->
+<div class="student-item" style="margin-bottom:20px;">
+    {% if estudiante.foto %}
+        <img src="{{ estudiante.foto.url }}" class="student-avatar" style="width:56px;height:56px;border-radius:12px;object-fit:cover;">
+    {% else %}
+        <div class="student-avatar" style="width:56px;height:56px;border-radius:12px;font-size:22px;">{{ estudiante.nombre_completo|slice:":1" }}</div>
+    {% endif %}
+    <div class="student-info">
+        <div class="student-name" style="font-size:17px;">{{ estudiante.nombre_completo }}</div>
+        <div class="student-grade">Grado: {{ estudiante.grado }}</div>
+    </div>
+    <div class="student-meta">
+        <a href="{% url 'estudiante_editar' estudiante.pk %}">Ver registro ›</a>
+        <span style="color:#999;">ingreso→ hoy</span>
+    </div>
+</div>
+
+<!-- TABS -->
+<div class="form-tabs">
+    <a href="?tab=personal" class="form-tab {% if tab == 'personal' or not tab %}active{% endif %}">Datos Personales</a>
+    <a href="?tab=tutores" class="form-tab {% if tab == 'tutores' %}active{% endif %}">Datos Padres/Tutores</a>
+    <a href="?tab=historial" class="form-tab {% if tab == 'historial' %}active{% endif %}">Historial de Visitas</a>
+</div>
+
+<!-- TAB PERSONAL -->
+{% if tab == 'personal' or not tab %}
+<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div style="flex:1;">
+            <div class="form-group">
+                <div class="form-label">Nombre Completo</div>
+                <div style="background:#f0f8ff;padding:10px 14px;border-radius:8px;font-size:15px;">{{ estudiante.nombre_completo }}</div>
+            </div>
+            <div class="form-group">
+                <div class="form-label">Fecha de Nacimiento</div>
+                <div style="background:#f0f8ff;padding:10px 14px;border-radius:8px;">{{ estudiante.fecha_nacimiento|date:"d/m/Y" }}</div>
+            </div>
+            <div class="form-group">
+                <div class="form-label">Edad</div>
+                <div style="background:#f0f8ff;padding:10px 14px;border-radius:8px;">{{ estudiante.edad }} años</div>
+            </div>
+            <div class="form-group">
+                <div class="form-label">Tarjeta de Identidad</div>
+                <div style="background:#f0f8ff;padding:10px 14px;border-radius:8px;">{{ estudiante.tarjeta_identidad|default:"No registrado" }}</div>
+            </div>
+            <div class="form-group">
+                <div class="form-label">Dirección</div>
+                <div style="background:#f0f8ff;padding:10px 14px;border-radius:8px;">{{ estudiante.direccion|default:"No registrada" }}</div>
+            </div>
+            <div class="form-group">
+                <div class="form-label">Email</div>
+                <div style="background:#f0f8ff;padding:10px 14px;border-radius:8px;">{{ estudiante.email|default:"No registrado" }}</div>
+            </div>
+        </div>
+        {% if estudiante.foto %}
+        <div style="margin-left:24px;flex-shrink:0;">
+            <img src="{{ estudiante.foto.url }}" style="width:160px;height:180px;object-fit:cover;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,0.1);">
+        </div>
+        {% endif %}
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:16px;padding-top:16px;border-top:1px solid #eee;">
+        <a href="{% url 'estudiante_editar' estudiante.pk %}" class="btn btn-outline"><i class="fas fa-edit"></i> Editar</a>
+        <form method="post" action="{% url 'estudiante_eliminar' estudiante.pk %}" style="display:inline;" onsubmit="return confirm('¿Eliminar este estudiante?');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i> Eliminar</button>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<!-- TAB TUTORES -->
+{% if tab == 'tutores' %}
+<div class="card">
+    <div class="form-group">
+        <div class="form-label">Nombre del Tutor/Padre</div>
+        <div style="background:#f0f8ff;padding:10px 14px;border-radius:8px;">{{ estudiante.nombre_tutor|default:"No registrado" }}</div>
+    </div>
+    <div class="form-group">
+        <div class="form-label">Parentesco</div>
+        <div style="background:#f0f8ff;padding:10px 14px;border-radius:8px;">{{ estudiante.parentesco_tutor|default:"No registrado" }}</div>
+    </div>
+    <div class="form-group">
+        <div class="form-label">Teléfono</div>
+        <div style="background:#f0f8ff;padding:10px 14px;border-radius:8px;">{{ estudiante.telefono_tutor|default:"No registrado" }}</div>
+    </div>
+    <div class="form-group">
+        <div class="form-label">Email del Tutor</div>
+        <div style="background:#f0f8ff;padding:10px 14px;border-radius:8px;">{{ estudiante.email_tutor|default:"No registrado" }}</div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:16px;">
+        <a href="{% url 'estudiante_editar' estudiante.pk %}" class="btn btn-outline"><i class="fas fa-edit"></i> Editar</a>
+    </div>
+</div>
+{% endif %}
+
+<!-- TAB HISTORIAL -->
+{% if tab == 'historial' %}
+<div class="card">
+    {% if visitas %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>Fecha</th><th>Hora</th><th>Motivo</th><th>Estado</th><th>Observaciones</th></tr>
+            </thead>
+            <tbody>
+                {% for visita in visitas %}
+                <tr>
+                    <td>{{ visita.fecha|date:"d M Y" }}</td>
+                    <td>{{ visita.hora|time:"H:i" }}</td>
+                    <td>{{ visita.motivo }}</td>
+                    <td><span class="badge badge-{{ visita.estado }}">{{ visita.get_estado_display }}</span></td>
+                    <td>{{ visita.observaciones|default:"-" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:32px;color:#999;">
+        <i class="fas fa-clipboard" style="font-size:36px;opacity:0.4;margin-bottom:12px;"></i>
+        <p>No hay visitas registradas para este estudiante.</p>
+    </div>
+    {% endif %}
+    <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+        <a href="{% url 'visita_nueva' %}?estudiante={{ estudiante.pk }}" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Nueva visita</a>
+        <a href="{% url 'historia_clinica_print' estudiante.pk %}" target="_blank" class="btn btn-outline btn-sm" style="border-color:#29ABE2;color:#29ABE2;"><i class="fas fa-print"></i> Imprimir historia clínica</a>
+        <a href="{% url 'historia_clinica_print' estudiante.pk %}?urgencia=1" target="_blank" class="btn btn-sm" style="background:#e6a817;color:white;border:none;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none;">🚨 Urgencia / EPS</a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

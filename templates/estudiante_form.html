@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}{{ titulo }} - Blue Nova{% endblock %}
+{% block page_title %}{{ titulo }}{% endblock %}
+{% block page_subtitle %}Complete los datos del estudiante{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:flex-end;margin-bottom:16px;">
+    <a href="{% url 'estudiantes_lista' %}" class="btn btn-back"><i class="fas fa-arrow-left"></i> Regresar</a>
+</div>
+
+<div class="card">
+    <div class="form-tabs">
+        <span class="form-tab active">Datos Personales</span>
+        <span class="form-tab" style="opacity:0.5;">Datos Padres/Tutores</span>
+    </div>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <h4 style="color:#29ABE2;margin-bottom:16px;font-size:14px;text-transform:uppercase;letter-spacing:1px;">📋 Información Personal</h4>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Nombre Completo *</label>
+                {{ form.nombre_completo }}
+            </div>
+            <div class="form-group">
+                <label class="form-label">Grado *</label>
+                {{ form.grado }}
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Fecha de Nacimiento *</label>
+                {{ form.fecha_nacimiento }}
+            </div>
+            <div class="form-group">
+                <label class="form-label">Edad</label>
+                {{ form.edad }}
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Tarjeta de Identidad</label>
+                {{ form.tarjeta_identidad }}
+            </div>
+            <div class="form-group">
+                <label class="form-label">Email del Estudiante</label>
+                {{ form.email }}
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Dirección</label>
+            {{ form.direccion }}
+        </div>
+        <div class="form-group">
+            <label class="form-label">Foto del Estudiante</label>
+            {{ form.foto }}
+            {% if estudiante.foto %}
+            <div style="margin-top:8px;">
+                <img src="{{ estudiante.foto.url }}" style="width:80px;height:80px;object-fit:cover;border-radius:8px;">
+            </div>
+            {% endif %}
+        </div>
+
+        <hr style="margin:24px 0;border:none;border-top:1px solid #eee;">
+        <h4 style="color:#29ABE2;margin-bottom:16px;font-size:14px;text-transform:uppercase;letter-spacing:1px;">👪 Datos del Padre/Tutor</h4>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Nombre del Tutor</label>
+                {{ form.nombre_tutor }}
+            </div>
+            <div class="form-group">
+                <label class="form-label">Parentesco</label>
+                {{ form.parentesco_tutor }}
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Teléfono del Tutor</label>
+                {{ form.telefono_tutor }}
+            </div>
+            <div class="form-group">
+                <label class="form-label">Email del Tutor</label>
+                {{ form.email_tutor }}
+            </div>
+        </div>
+
+        <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:24px;padding-top:16px;border-top:1px solid #eee;">
+            <a href="{% url 'estudiantes_lista' %}" class="btn btn-outline">Cancelar</a>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Guardar</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

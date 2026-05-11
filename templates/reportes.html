@@ -1,0 +1,234 @@
+{% extends 'base.html' %}
+{% block title %}Reportes y Estadísticas - Blue Nova{% endblock %}
+{% block page_title %}Reportes y Estadísticas{% endblock %}
+{% block page_subtitle %}Análisis de visitas del último mes{% endblock %}
+
+{% block content %}
+
+<!-- ═══════════ KPI CARDS ═══════════ -->
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:24px;">
+
+    <div style="background:white;border-radius:14px;padding:20px 22px;box-shadow:0 2px 10px rgba(0,0,0,0.07);border-left:5px solid #29ABE2;">
+        <div style="font-size:11px;color:#888;text-transform:uppercase;font-weight:700;letter-spacing:.5px;margin-bottom:6px;">Visitas este mes</div>
+        <div style="font-size:36px;font-weight:800;color:#29ABE2;line-height:1;">{{ total_mes }}</div>
+        <div style="margin-top:6px;font-size:12px;{% if delta_visitas > 0 %}color:#d32f2f;{% elif delta_visitas < 0 %}color:#2e7d32;{% else %}color:#888;{% endif %}">
+            {% if delta_visitas > 0 %}▲ +{{ delta_visitas }}{% elif delta_visitas < 0 %}▼ {{ delta_visitas }}{% else %}→ Sin cambio{% endif %}
+            vs. mes anterior
+        </div>
+    </div>
+
+    <div style="background:white;border-radius:14px;padding:20px 22px;box-shadow:0 2px 10px rgba(0,0,0,0.07);border-left:5px solid #e53935;">
+        <div style="font-size:11px;color:#888;text-transform:uppercase;font-weight:700;letter-spacing:.5px;margin-bottom:6px;">Emergencias este mes</div>
+        <div style="font-size:36px;font-weight:800;color:#e53935;line-height:1;">{{ emergencias_mes }}</div>
+        <div style="margin-top:6px;font-size:12px;color:#888;">casos de urgencia registrados</div>
+    </div>
+
+    <div style="background:white;border-radius:14px;padding:20px 22px;box-shadow:0 2px 10px rgba(0,0,0,0.07);border-left:5px solid #f59e0b;">
+        <div style="font-size:11px;color:#888;text-transform:uppercase;font-weight:700;letter-spacing:.5px;margin-bottom:6px;">Motivo más frecuente</div>
+        <div style="font-size:20px;font-weight:800;color:#f59e0b;line-height:1.2;">{{ motivo_top }}</div>
+        <div style="margin-top:6px;font-size:12px;{% if delta_motivo > 0 %}color:#d32f2f;{% elif delta_motivo < 0 %}color:#2e7d32;{% else %}color:#888;{% endif %}">
+            {{ motivo_top_count }} casos —
+            {% if delta_motivo > 0 %}▲ +{{ delta_motivo }} vs. mes anterior{% elif delta_motivo < 0 %}▼ {{ delta_motivo }} vs. mes anterior{% else %}igual que el mes anterior{% endif %}
+        </div>
+    </div>
+
+    <div style="background:white;border-radius:14px;padding:20px 22px;box-shadow:0 2px 10px rgba(0,0,0,0.07);border-left:5px solid #7c3aed;">
+        <div style="font-size:11px;color:#888;text-transform:uppercase;font-weight:700;letter-spacing:.5px;margin-bottom:6px;">Total acumulado</div>
+        <div style="font-size:36px;font-weight:800;color:#7c3aed;line-height:1;">{{ visitas|length }}</div>
+        <div style="margin-top:6px;font-size:12px;color:#888;">visitas en todo el historial</div>
+    </div>
+
+</div>
+
+<!-- ═══════════ FILA 1: Línea + Dona ═══════════ -->
+<div style="display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-bottom:16px;">
+
+    <div style="background:white;border-radius:14px;padding:22px;box-shadow:0 2px 10px rgba(0,0,0,0.07);">
+        <div style="font-weight:700;font-size:14px;color:#1a2332;margin-bottom:4px;">📈 Visitas diarias — últimos 30 días</div>
+        <div style="font-size:11px;color:#aaa;margin-bottom:16px;">Tendencia de afluencia a enfermería</div>
+        <canvas id="chartDias" height="100"></canvas>
+    </div>
+
+    <div style="background:white;border-radius:14px;padding:22px;box-shadow:0 2px 10px rgba(0,0,0,0.07);">
+        <div style="font-weight:700;font-size:14px;color:#1a2332;margin-bottom:4px;">🔵 Estados de atención</div>
+        <div style="font-size:11px;color:#aaa;margin-bottom:16px;">Distribución este mes</div>
+        <canvas id="chartEstados" height="160"></canvas>
+    </div>
+
+</div>
+
+<!-- ═══════════ FILA 2: Barras motivos + Grados ═══════════ -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;">
+
+    <div style="background:white;border-radius:14px;padding:22px;box-shadow:0 2px 10px rgba(0,0,0,0.07);">
+        <div style="font-weight:700;font-size:14px;color:#1a2332;margin-bottom:4px;">🤒 Motivos — comparativo mensual</div>
+        <div style="font-size:11px;color:#aaa;margin-bottom:16px;">
+            Este mes <span style="color:#29ABE2;font-weight:700;">■</span> &nbsp; Mes anterior <span style="color:#b0d9f5;font-weight:700;">■</span>
+        </div>
+        <canvas id="chartMotivos" height="180"></canvas>
+    </div>
+
+    <div style="background:white;border-radius:14px;padding:22px;box-shadow:0 2px 10px rgba(0,0,0,0.07);">
+        <div style="font-weight:700;font-size:14px;color:#1a2332;margin-bottom:4px;">🎒 Grados con más visitas</div>
+        <div style="font-size:11px;color:#aaa;margin-bottom:16px;">Este mes — top 8 grados</div>
+        <canvas id="chartGrados" height="180"></canvas>
+    </div>
+
+</div>
+
+<!-- ═══════════ TABLA ENVÍO REPORTES ═══════════ -->
+<div style="background:white;border-radius:14px;padding:22px;box-shadow:0 2px 10px rgba(0,0,0,0.07);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <div>
+            <div style="font-weight:700;font-size:14px;color:#1a2332;">📧 Envío de reportes por correo</div>
+            <div style="font-size:11px;color:#aaa;margin-top:2px;">Notificar a padres por ausencia al aula</div>
+        </div>
+        <div style="font-size:12px;color:#888;">{{ visitas_mes|length }} visitas este mes</div>
+    </div>
+
+    {% if visitas_mes %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Estudiante</th>
+                    <th>Grado</th>
+                    <th>Estado</th>
+                    <th>Motivo</th>
+                    <th>Fecha</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for visita in visitas_mes %}
+                <tr>
+                    <td><strong>{{ visita.estudiante.nombre_completo }}</strong></td>
+                    <td><span style="background:#f0f0f0;padding:3px 9px;border-radius:10px;font-size:11px;font-weight:600;">{{ visita.estudiante.grado }}</span></td>
+                    <td><span class="badge badge-{{ visita.estado }}">{{ visita.get_estado_display }}</span></td>
+                    <td>{{ visita.motivo }}</td>
+                    <td>{{ visita.fecha|date:"d/m/Y" }}</td>
+                    <td>
+                        {% if visita.reporte_enviado %}
+                            <span class="badge badge-atendido"><i class="fas fa-check"></i> Enviado</span>
+                        {% else %}
+                            <form method="post" action="{% url 'enviar_reporte' visita.pk %}" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-envelope"></i> Enviar
+                                </button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:40px;color:#aaa;">
+        <i class="fas fa-chart-bar" style="font-size:40px;opacity:0.3;margin-bottom:12px;display:block;"></i>
+        No hay visitas registradas este mes.
+    </div>
+    {% endif %}
+</div>
+
+<!-- ═══════════ CHART.JS ═══════════ -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+const BLUE   = '#29ABE2';
+const BLUE_L = '#b0d9f5';
+const COLORS = ['#29ABE2','#34d399','#f59e0b','#e53935','#7c3aed','#06b6d4','#ec4899','#84cc16','#f97316','#6366f1'];
+const ESTADO_COLORS = {
+    'atendido':'#34d399','emergencia':'#e53935','en_espera':'#f59e0b',
+    'en_casa':'#06b6d4','no_atendido':'#9ca3af'
+};
+
+// Línea de tiempo
+new Chart(document.getElementById('chartDias'), {
+    type: 'line',
+    data: {
+        labels: {{ dias_labels|safe }},
+        datasets: [{
+            label: 'Visitas',
+            data: {{ dias_data|safe }},
+            borderColor: BLUE,
+            backgroundColor: 'rgba(41,171,226,0.08)',
+            borderWidth: 2.5,
+            pointRadius: 3,
+            pointBackgroundColor: BLUE,
+            tension: 0.35,
+            fill: true,
+        }]
+    },
+    options: {
+        plugins: { legend: { display: false } },
+        scales: {
+            y: { beginAtZero: true, ticks: { stepSize: 1, font:{size:11} }, grid:{color:'#f0f0f0'} },
+            x: { ticks: { font:{size:10}, maxRotation:45 }, grid:{display:false} }
+        }
+    }
+});
+
+// Dona estados
+const estadosKeys = {{ estados_labels|safe }};
+new Chart(document.getElementById('chartEstados'), {
+    type: 'doughnut',
+    data: {
+        labels: {{ estados_labels_display|safe }},
+        datasets: [{
+            data: {{ estados_data|safe }},
+            backgroundColor: estadosKeys.map(k => ESTADO_COLORS[k] || '#ccc'),
+            borderWidth: 2,
+            borderColor: '#fff',
+        }]
+    },
+    options: {
+        cutout: '62%',
+        plugins: { legend: { position:'bottom', labels:{font:{size:11},padding:10} } }
+    }
+});
+
+// Barras motivos comparativo
+new Chart(document.getElementById('chartMotivos'), {
+    type: 'bar',
+    data: {
+        labels: {{ motivos_labels|safe }},
+        datasets: [
+            { label:'Este mes',     data:{{ motivos_data_mes|safe }},      backgroundColor:BLUE,   borderRadius:5 },
+            { label:'Mes anterior', data:{{ motivos_data_anterior|safe }}, backgroundColor:BLUE_L, borderRadius:5 }
+        ]
+    },
+    options: {
+        plugins: { legend:{ position:'top', labels:{font:{size:11}} } },
+        scales: {
+            y: { beginAtZero:true, ticks:{stepSize:1,font:{size:11}}, grid:{color:'#f0f0f0'} },
+            x: { ticks:{font:{size:10},maxRotation:30}, grid:{display:false} }
+        }
+    }
+});
+
+// Barras horizontales grados
+const gradosData = {{ grados_data|safe }};
+new Chart(document.getElementById('chartGrados'), {
+    type: 'bar',
+    data: {
+        labels: {{ grados_labels|safe }},
+        datasets: [{
+            label: 'Visitas',
+            data: gradosData,
+            backgroundColor: gradosData.map((_,i) => COLORS[i % COLORS.length]),
+            borderRadius: 5,
+        }]
+    },
+    options: {
+        indexAxis: 'y',
+        plugins: { legend:{display:false} },
+        scales: {
+            x: { beginAtZero:true, ticks:{stepSize:1,font:{size:11}}, grid:{color:'#f0f0f0'} },
+            y: { ticks:{font:{size:11}}, grid:{display:false} }
+        }
+    }
+});
+</script>
+
+{% endblock %}

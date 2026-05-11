@@ -1,0 +1,430 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historia Clínica - {{ estudiante.nombre_completo }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 11px;
+            color: #1a1a1a;
+            background: white;
+            padding: 20px;
+        }
+
+        /* ── ENCABEZADO ── */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 3px solid #29ABE2;
+            padding-bottom: 12px;
+            margin-bottom: 14px;
+        }
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .logo-circle {
+            width: 64px; height: 64px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden; background: transparent;
+        }
+        .logo-circle img { width: 100%; height: 100%; object-fit: contain; }
+        .logo-text h1 { font-size: 16px; color: #29ABE2; font-weight: bold; }
+        .logo-text p  { font-size: 10px; color: #666; }
+
+        .header-center {
+            text-align: center;
+        }
+        .header-center h2 {
+            font-size: 15px;
+            font-weight: bold;
+            color: #1a1a1a;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .header-center p { font-size: 10px; color: #555; margin-top: 2px; }
+
+        .header-right { text-align: right; font-size: 10px; color: #555; line-height: 1.6; }
+        .header-right strong { color: #29ABE2; }
+
+        /* ── SECCIÓN URGENCIA ── */
+        {% if urgencia %}
+        .urgencia-banner {
+            background: #fff3cd;
+            border: 2px solid #e6a817;
+            border-radius: 6px;
+            padding: 8px 14px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .urgencia-banner .icon { font-size: 20px; }
+        .urgencia-banner strong { font-size: 12px; color: #856404; }
+        .urgencia-banner span  { font-size: 10px; color: #856404; }
+        {% endif %}
+
+        /* ── SECCIONES ── */
+        .section-title {
+            background: #29ABE2;
+            color: white;
+            padding: 5px 12px;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0;
+            border-radius: 4px 4px 0 0;
+        }
+        .section-body {
+            border: 1px solid #c8e6f5;
+            border-top: none;
+            border-radius: 0 0 4px 4px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            background: #fafcff;
+        }
+
+        /* ── GRID DE DATOS ── */
+        .data-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px 20px;
+        }
+        .data-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+        .data-item {}
+        .data-label {
+            font-size: 9px;
+            color: #29ABE2;
+            text-transform: uppercase;
+            font-weight: bold;
+            letter-spacing: 0.3px;
+        }
+        .data-value {
+            font-size: 11px;
+            color: #1a1a1a;
+            border-bottom: 1px dotted #cde;
+            padding-bottom: 2px;
+            min-height: 16px;
+        }
+
+        /* ── FOTO ── */
+        .patient-header {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+        }
+        .patient-photo {
+            width: 80px; height: 90px;
+            border: 2px solid #29ABE2;
+            border-radius: 6px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+        .patient-photo-placeholder {
+            width: 80px; height: 90px;
+            border: 2px dashed #29ABE2;
+            border-radius: 6px;
+            display: flex; align-items: center; justify-content: center;
+            color: #aaa; font-size: 10px; text-align: center;
+            flex-shrink: 0;
+        }
+
+        /* ── TABLA HISTORIAL ── */
+        table { width: 100%; border-collapse: collapse; font-size: 10px; }
+        thead tr { background: #e8f5fd; }
+        th {
+            padding: 5px 7px;
+            text-align: left;
+            font-size: 9px;
+            color: #29ABE2;
+            text-transform: uppercase;
+            border-bottom: 2px solid #29ABE2;
+            font-weight: bold;
+        }
+        td { padding: 5px 7px; border-bottom: 1px solid #eef; vertical-align: top; }
+        tr:nth-child(even) td { background: #f5faff; }
+
+        /* ── BADGES ── */
+        .badge {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 10px;
+            font-size: 9px;
+            font-weight: bold;
+        }
+        .badge-atendido    { background: #d4edda; color: #155724; }
+        .badge-emergencia  { background: #f8d7da; color: #721c24; }
+        .badge-en_espera   { background: #fff3cd; color: #856404; }
+        .badge-en_casa     { background: #d1ecf1; color: #0c5460; }
+        .badge-no_atendido { background: #e2e3e5; color: #383d41; }
+
+        /* ── PIE ── */
+        .footer {
+            margin-top: 16px;
+            border-top: 2px solid #29ABE2;
+            padding-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+        .footer-left { font-size: 9px; color: #777; line-height: 1.6; }
+        .firma-box {
+            text-align: center;
+            width: 160px;
+        }
+        .firma-line {
+            border-top: 1px solid #333;
+            margin-bottom: 3px;
+            padding-top: 4px;
+        }
+        .firma-label { font-size: 9px; color: #555; }
+        .firma-name  { font-size: 10px; font-weight: bold; color: #1a1a1a; }
+
+        /* ── IMPRESIÓN ── */
+        .no-print {
+            position: fixed;
+            top: 20px; right: 20px;
+            display: flex; gap: 10px; z-index: 1000;
+        }
+        .btn-print {
+            background: #29ABE2;
+            color: white;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(41,171,226,0.4);
+        }
+        .btn-print:hover { background: #1a7aad; }
+        .btn-back {
+            background: white;
+            color: #29ABE2;
+            border: 2px solid #29ABE2;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .sin-visitas {
+            text-align: center;
+            padding: 16px;
+            color: #aaa;
+            font-size: 11px;
+        }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { padding: 10px; }
+            .urgencia-banner { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .section-title   { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .badge            { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            thead tr          { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Botones flotantes (no se imprimen) -->
+<div class="no-print">
+    <a href="{% url 'estudiante_detalle' estudiante.pk %}" class="btn-back">← Volver</a>
+    <button class="btn-print" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
+</div>
+
+<!-- ══════════════ ENCABEZADO ══════════════ -->
+<div class="header">
+    <div class="header-logo">
+        <div class="logo-circle"><img src="{% static 'img/logo_colegio.png' %}" alt="Logo Colegio San Francisco de Asís"></div>
+        <div class="logo-text">
+            <h1>Corazón Escolar</h1>
+            <p>Blue Nova Enfermería</p>
+            {% if institucion %}<p>{{ institucion }}</p>{% endif %}
+        </div>
+    </div>
+    <div class="header-center">
+        <h2>Historia Clínica Escolar</h2>
+        <p>Documento oficial de enfermería</p>
+    </div>
+    <div class="header-right">
+        <div><strong>Fecha de emisión:</strong> {{ fecha_emision }}</div>
+        <div><strong>Generado por:</strong> {{ enfermera }}</div>
+        <div><strong>Total de visitas:</strong> {{ visitas|length }}</div>
+        <div><strong>Código:</strong> HC-{{ estudiante.pk|stringformat:"04d" }}</div>
+    </div>
+</div>
+
+<!-- ══════════════ BANNER URGENCIA ══════════════ -->
+{% if urgencia %}
+<div class="urgencia-banner">
+    <span class="icon">⚠️</span>
+    <div>
+        <strong>DOCUMENTO DE URGENCIA</strong><br>
+        <span>Este documento ha sido generado para presentar en la EPS / centro médico. Contiene el historial clínico completo del paciente.</span>
+    </div>
+</div>
+{% endif %}
+
+<!-- ══════════════ DATOS DEL PACIENTE ══════════════ -->
+<div class="section-title">📋 Datos del Paciente</div>
+<div class="section-body">
+    <div class="patient-header">
+        <!-- Foto -->
+        {% if estudiante.foto %}
+            <img src="{{ request.scheme }}://{{ request.get_host }}{{ estudiante.foto.url }}" class="patient-photo" alt="Foto estudiante">
+        {% else %}
+            <div class="patient-photo-placeholder">Sin<br>foto</div>
+        {% endif %}
+        <!-- Datos -->
+        <div style="flex:1;">
+            <div class="data-grid cols-3">
+                <div class="data-item">
+                    <div class="data-label">Nombre Completo</div>
+                    <div class="data-value">{{ estudiante.nombre_completo }}</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-label">Tarjeta de Identidad</div>
+                    <div class="data-value">{{ estudiante.tarjeta_identidad|default:"No registrado" }}</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-label">Grado</div>
+                    <div class="data-value">{{ estudiante.grado }}</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-label">Fecha de Nacimiento</div>
+                    <div class="data-value">{{ estudiante.fecha_nacimiento|date:"d/m/Y" }}</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-label">Edad</div>
+                    <div class="data-value">{{ estudiante.edad|default:"—" }} años</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-label">Dirección</div>
+                    <div class="data-value">{{ estudiante.direccion|default:"No registrada" }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════ DATOS DEL TUTOR ══════════════ -->
+<div class="section-title">👨‍👩‍👧 Datos del Acudiente / Tutor</div>
+<div class="section-body">
+    <div class="data-grid cols-3">
+        <div class="data-item">
+            <div class="data-label">Nombre del Tutor</div>
+            <div class="data-value">{{ estudiante.nombre_tutor|default:"No registrado" }}</div>
+        </div>
+        <div class="data-item">
+            <div class="data-label">Parentesco</div>
+            <div class="data-value">{{ estudiante.parentesco_tutor|default:"No registrado" }}</div>
+        </div>
+        <div class="data-item">
+            <div class="data-label">Teléfono de Contacto</div>
+            <div class="data-value">{{ estudiante.telefono_tutor|default:"No registrado" }}</div>
+        </div>
+        <div class="data-item">
+            <div class="data-label">Correo Electrónico</div>
+            <div class="data-value">{{ estudiante.email_tutor|default:"No registrado" }}</div>
+        </div>
+        <div class="data-item">
+            <div class="data-label">Correo del Estudiante</div>
+            <div class="data-value">{{ estudiante.email|default:"No registrado" }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════ HISTORIAL DE VISITAS ══════════════ -->
+<div class="section-title">🏥 Historial Completo de Visitas a Enfermería</div>
+<div class="section-body" style="padding: 0;">
+    {% if visitas %}
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Fecha</th>
+                <th>Hora</th>
+                <th>Motivo</th>
+                <th>Estado</th>
+                <th>Observaciones / Tratamiento</th>
+                <th>Atendido por</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for visita in visitas %}
+            <tr>
+                <td style="color:#aaa;">{{ forloop.counter }}</td>
+                <td><strong>{{ visita.fecha|date:"d/m/Y" }}</strong></td>
+                <td>{{ visita.hora|time:"H:i" }}</td>
+                <td>{{ visita.motivo }}</td>
+                <td>
+                    <span class="badge badge-{{ visita.estado }}">
+                        {{ visita.get_estado_display }}
+                    </span>
+                </td>
+                <td style="max-width:200px;">{{ visita.observaciones|default:"—" }}</td>
+                <td>
+                    {% if visita.atendido_por %}
+                        {{ visita.atendido_por.get_full_name|default:visita.atendido_por.username }}
+                    {% else %}—{% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="sin-visitas">No hay visitas registradas para este estudiante.</div>
+    {% endif %}
+</div>
+
+<!-- ══════════════ RESUMEN ══════════════ -->
+{% if visitas %}
+<div class="section-title">📊 Resumen</div>
+<div class="section-body">
+    <div class="data-grid cols-3">
+        <div class="data-item">
+            <div class="data-label">Total de visitas</div>
+            <div class="data-value"><strong>{{ visitas|length }}</strong></div>
+        </div>
+        <div class="data-item">
+            <div class="data-label">Primera visita</div>
+            <div class="data-value">{{ visitas.last.fecha|date:"d/m/Y"|default:"—" }}</div>
+        </div>
+        <div class="data-item">
+            <div class="data-label">Última visita</div>
+            <div class="data-value">{{ visitas.first.fecha|date:"d/m/Y"|default:"—" }}</div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- ══════════════ PIE DE PÁGINA ══════════════ -->
+<div class="footer">
+    <div class="footer-left">
+        <div>📄 Este documento es de carácter oficial y confidencial.</div>
+        <div>Generado por el Sistema Corazón Escolar - Blue Nova Enfermería.</div>
+        <div>Fecha de emisión: {{ fecha_emision }} | Código: HC-{{ estudiante.pk|stringformat:"04d" }}</div>
+        {% if urgencia %}<div style="color:#856404;font-weight:bold;margin-top:4px;">⚠️ Documento emitido para atención de urgencia</div>{% endif %}
+    </div>
+    <div class="firma-box">
+        <div style="height: 35px;"></div>
+        <div class="firma-line"></div>
+        <div class="firma-name">{{ enfermera }}</div>
+        <div class="firma-label">Enfermera Escolar</div>
+        {% if institucion %}<div class="firma-label">{{ institucion }}</div>{% endif %}
+    </div>
+</div>
+
+</body>
+</html>

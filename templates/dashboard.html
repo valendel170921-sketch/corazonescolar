@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block title %}Inicio - Blue Nova{% endblock %}
+
+{% block content %}
+<!-- LOGO CENTRAL -->
+<div style="text-align:center; padding: 20px 0 32px; background: linear-gradient(135deg, #29ABE2, #1a7ab5); border-radius: 16px; margin-bottom: 28px;">
+    <div style="width:90px;height:90px;background:rgba(255,255,255,0.15);border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;">
+        <i class="fas fa-heart" style="font-size:42px;color:white;"></i>
+    </div>
+    <h2 style="color:white;font-size:28px;font-weight:800;letter-spacing:2px;">BLUE NOVA</h2>
+    <p style="color:rgba(255,255,255,0.8);letter-spacing:3px;font-size:12px;text-transform:uppercase;margin-top:4px;">Enfermería</p>
+</div>
+
+<!-- STATS -->
+<h3 style="font-size:20px;font-weight:700;color:#1a2332;margin-bottom:16px;">Estadísticas Rápidas</h3>
+<div class="stats-grid">
+    <a href="{% url 'visitas_lista' %}" class="stat-card verde" style="text-decoration:none;">
+        <div>
+            <div class="stat-number">{{ visitas_hoy }}</div>
+            <div class="stat-label">Visitas hoy</div>
+            <div class="stat-sublabel">Registradas →</div>
+        </div>
+        <div class="stat-icon"><i class="fas fa-user-nurse"></i></div>
+    </a>
+
+    <a href="{% url 'inventario' %}" class="stat-card oscuro" style="text-decoration:none;">
+        <div>
+            <div style="display:flex;align-items:center;gap:10px;">
+                <span style="background:#ff4757;color:white;padding:4px 8px;border-radius:6px;font-size:12px;">⚠</span>
+                <span class="stat-number" style="font-size:42px;">{{ alertas_inventario }}</span>
+            </div>
+            <div class="stat-label">Alertas de inventario</div>
+            <div class="stat-sublabel">Stock bajo →</div>
+        </div>
+        <div class="stat-icon"><i class="fas fa-box-open"></i></div>
+    </a>
+
+    <a href="{% url 'estudiantes_lista' %}" class="stat-card claro" style="text-decoration:none;">
+        <div>
+            <div class="stat-number">{{ total_estudiantes }}</div>
+            <div class="stat-label">Total alumnos</div>
+            <div class="stat-sublabel">Certificados →</div>
+        </div>
+        <div class="stat-icon"><i class="fas fa-user-graduate"></i></div>
+    </a>
+</div>
+
+<!-- VISITAS RECIENTES -->
+{% if visitas_recientes %}
+<div class="card">
+    <div class="card-header">
+        <span class="card-title">Visitas Recientes</span>
+        <a href="{% url 'visitas_lista' %}" class="btn btn-outline btn-sm">Ver todas</a>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Estudiante</th>
+                    <th>Grado</th>
+                    <th>Estado</th>
+                    <th>Motivo</th>
+                    <th>Fecha</th>
+                    <th>Hora</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for visita in visitas_recientes %}
+                <tr>
+                    <td><strong>{{ visita.estudiante.nombre_completo }}</strong></td>
+                    <td>{{ visita.estudiante.grado }}</td>
+                    <td>
+                        <span class="badge badge-{{ visita.estado }}">
+                            {% if visita.estado == 'atendido' %}🟢{% elif visita.estado == 'emergencia' %}🟠{% elif visita.estado == 'en_espera' %}⏳{% elif visita.estado == 'en_casa' %}⚪{% else %}🔴{% endif %}
+                            {{ visita.get_estado_display }}
+                        </span>
+                    </td>
+                    <td>{{ visita.motivo }}</td>
+                    <td>{{ visita.fecha|date:"d M Y" }}</td>
+                    <td>{{ visita.hora|time:"H:i" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="card" style="text-align:center;padding:48px;color:#999;">
+    <i class="fas fa-clipboard-list" style="font-size:48px;margin-bottom:16px;opacity:0.4;"></i>
+    <p>No hay visitas registradas aún.</p>
+    <a href="{% url 'visita_nueva' %}" class="btn btn-primary" style="margin-top:16px;">Registrar primera visita</a>
+</div>
+{% endif %}
+
+<!-- FAB -->
+<a href="{% url 'visita_nueva' %}" class="fab" title="Nueva visita">
+    <i class="fas fa-plus"></i>
+</a>
+<div class="fab-label">Nueva Visita</div>
+{% endblock %}
